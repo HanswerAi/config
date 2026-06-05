@@ -125,11 +125,11 @@ app:
       service-name: "Hanswer Dev"
       otlp:
         logs:
-          enabled: ${OBSERVABILITY_OTLP_LOGS_ENABLED:false}
+          enabled: ${OBSERVABILITY_OTLP_LOGS_ENABLED:true}
           endpoint: ${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:${OTEL_EXPORTER_OTLP_ENDPOINT:}}
           headers: ${OTEL_EXPORTER_OTLP_LOGS_HEADERS:${OTEL_EXPORTER_OTLP_HEADERS:}}
         traces:
-          enabled: ${OBSERVABILITY_OTLP_TRACES_ENABLED:false}
+          enabled: ${OBSERVABILITY_OTLP_TRACES_ENABLED:true}
           endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:${OTEL_EXPORTER_OTLP_ENDPOINT:}}
           headers: ${OTEL_EXPORTER_OTLP_TRACES_HEADERS:${OTEL_EXPORTER_OTLP_HEADERS:}}
       metrics:
