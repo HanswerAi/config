@@ -49,7 +49,7 @@ app:
     url: ${SUPABASE_URL}
     anon-key: ${SUPABASE_ANON_KEY}
     service-role-key: ${SUPABASE_SERVICE_ROLE_KEY}
-    storage-bucket: ${SUPABASE_STORAGE_BUCKET:ATS-DOCS}
+    storage-bucket: ${SUPABASE_STORAGE_BUCKET:HANSWER_DOCUMENTS}
 
   deepgram:
     api-key: ${DEEPGRAM_API_KEY}
@@ -92,39 +92,35 @@ app:
   billing:
     simulated-credit-purchase-enabled: false
 
+  observability:
+    export:
+      service-name: "Hanswer Prod"
+      metrics:
+        env: prod
+        application-name: hanswer-spring-backend
+
   posthog:
     api-key: ${POSTHOG_API_KEY:}
     host: ${POSTHOG_HOST:https://us.i.posthog.com}
-
-  logzio:
-    otlp:
-      service-name: "Hanswer Prod"
-      endpoint: ${LOGZIO_OTLP_ENDPOINT:https://otlp-listener.logz.io/v1/logs}
-    micrometer:
-      env: prod
-      uri: ${LOGZIO_MICROMETER_URI:https://listener.logz.io:8053}
 
 interviewmate:
   ops:
     sticky-session-reminder: false
 
 ---
-# Activate with SPRING_PROFILES_ACTIVE=prod,logzio to enable OTLP shipping.
-spring.config.activate.on-profile: logzio
+# Activate with SPRING_PROFILES_ACTIVE=prod,otlp-export to enable OTLP shipping.
+spring.config.activate.on-profile: otlp-export
 
 app:
-  logzio:
-    otlp:
-      enabled: true
-      token: ${LOGZIO_LOGS_TOKEN:${LOGZIO_OTLP_TOKEN:}}
-    micrometer:
-      enabled: ${LOGZIO_MICROMETER_ENABLED:true}
-      token: ${LOGZIO_METRICS_TOKEN:${LOGZIO_MICROMETER_TOKEN:}}
-    tracing:
-      enabled: ${LOGZIO_OTEL_TRACES_ENABLED:true}
-      endpoint: ${LOGZIO_OTLP_TRACES_ENDPOINT:https://otlp-listener.logz.io/v1/traces}
-      token: ${LOGZIO_TRACES_TOKEN:}
-      user-agent: logzio-opentelemetry-traces
+  observability:
+    export:
+      otlp:
+        logs:
+          enabled: true
+        traces:
+          enabled: true
+      metrics:
+        enabled: ${OBSERVABILITY_METRICS_EXPORT_ENABLED:true}
 
 management:
   tracing:
@@ -132,3 +128,12 @@ management:
     sampling:
       # 100% in dev; consider lowering to 0.1 in prod when traffic grows.
       probability: ${TRACING_SAMPLE_RATE:1.0}
+
+sentry:
+  dsn: https://f10b5fc14a7fcf5028a547fcb83a73d8@o4511493587927040.ingest.us.sentry.io/4511493593366528
+  environment: prod
+  send-default-pii: ${SENTRY_SEND_DEFAULT_PII:false}
+  logs:
+    enabled: true
+  traces-sample-rate: ${SENTRY_TRACES_SAMPLE_RATE:0.1}
+

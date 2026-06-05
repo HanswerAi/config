@@ -74,7 +74,8 @@ app:
     url: https://ydctjwgkjwhnxbqlzfgy.supabase.co
     anon-key: ${SUPABASE_ANON_KEY}
     service-role-key: ${SUPABASE_SERVICE_ROLE_KEY}
-    storage-bucket: ${SUPABASE_STORAGE_BUCKET:ATS-DOCS}
+    storage-bucket: ${SUPABASE_STORAGE_BUCKET:HANSWER_DOCUMENTS}
+    max-file-size-mb: ${SUPABASE_STORAGE_MAX_FILE_SIZE_MB:5}
 
   deepgram:
     api-key: ${DEEPGRAM_API_KEY}
@@ -119,34 +120,49 @@ app:
     simulated-credit-purchase-enabled: ${SIMULATED_CREDIT_PURCHASE:false}
 
   observability:
-    backend-pipeline: ${OBSERVABILITY_BACKEND_PIPELINE:LOGZIO}
+    backend-pipeline: ${OBSERVABILITY_BACKEND_PIPELINE:OTLP}
+    export:
+      service-name: "Hanswer Dev"
+      otlp:
+        logs:
+          enabled: ${OBSERVABILITY_OTLP_LOGS_ENABLED:true}
+          endpoint: ${OTEL_EXPORTER_OTLP_LOGS_ENDPOINT:${OTEL_EXPORTER_OTLP_ENDPOINT:}}
+          headers: ${OTEL_EXPORTER_OTLP_LOGS_HEADERS:${OTEL_EXPORTER_OTLP_HEADERS:}}
+        traces:
+          enabled: ${OBSERVABILITY_OTLP_TRACES_ENABLED:true}
+          endpoint: ${OTEL_EXPORTER_OTLP_TRACES_ENDPOINT:${OTEL_EXPORTER_OTLP_ENDPOINT:}}
+          headers: ${OTEL_EXPORTER_OTLP_TRACES_HEADERS:${OTEL_EXPORTER_OTLP_HEADERS:}}
+      metrics:
+        enabled: ${OBSERVABILITY_METRICS_EXPORT_ENABLED:false}
+        env: dev
+        application-name: hanswer-spring-backend
+        otlp:
+          endpoint: ${OTEL_EXPORTER_OTLP_METRICS_ENDPOINT:${OTEL_EXPORTER_OTLP_ENDPOINT:}}
+          headers: ${OTEL_EXPORTER_OTLP_METRICS_HEADERS:${OTEL_EXPORTER_OTLP_HEADERS:}}
 
   posthog:
     api-key: ${POSTHOG_API_KEY:}
     host: ${POSTHOG_HOST:https://us.i.posthog.com}
 
-  logzio:
-    otlp:
-      enabled: ${LOGZIO_OTLP_ENABLED:false}
-      endpoint: ${LOGZIO_OTLP_ENDPOINT:https://otlp-listener.logz.io/v1/logs}
-      token: ${LOGZIO_LOGS_TOKEN:${LOGZIO_OTLP_TOKEN:}}
-      service-name: "Hanswer Dev"
-    micrometer:
-      enabled: ${LOGZIO_MICROMETER_ENABLED:false}
-      uri: ${LOGZIO_MICROMETER_URI:https://listener.logz.io:8053}
-      token: ${LOGZIO_METRICS_TOKEN:${LOGZIO_MICROMETER_TOKEN:}}
-      env: dev
-      application-name: interviewmate-spring-backend
-    tracing:
-      enabled: ${LOGZIO_OTEL_TRACES_ENABLED:false}
-      endpoint: ${LOGZIO_OTLP_TRACES_ENDPOINT:https://otlp-listener.logz.io/v1/traces}
-      token: ${LOGZIO_TRACES_TOKEN:}
+sentry:
+  dsn: https://f10b5fc14a7fcf5028a547fcb83a73d8@o4511493587927040.ingest.us.sentry.io/4511493593366528
+  environment: dev
+  send-default-pii: ${SENTRY_SEND_DEFAULT_PII:true}
+  logs:
+    enabled: true
+  traces-sample-rate: ${SENTRY_TRACES_SAMPLE_RATE:0.1}
+  profile-session-sample-rate: ${SENTRY_PROFILE_SESSION_SAMPLE_RATE:0}
+  profile-lifecycle: trace
 
 management:
   endpoints:
     web:
       exposure:
         include: health,info,metrics,prometheus
+  tracing:
+    enabled: true
+    sampling:
+      probability: 1.0
 
 ---
 # PostHog-only observability variant. Activate with SPRING_PROFILES_ACTIVE=dev,posthog.
